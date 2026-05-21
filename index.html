@@ -5,11 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>纸面诗篇：智能弹性海洋排版</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Shadows+Into+Light&display=swap" rel="stylesheet">
+    <!-- 引入极细、高挑且随性的 Reenie Beanie 钢笔手写体 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Reenie+Beanie&display=swap" rel="stylesheet">
     <style>
-        body, html { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background-color: #f7f5f0; }
-        #art-canvas { cursor: crosshair; }
-        .ui-panel { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(12px); border: 1px solid rgba(0,0,0,0.05); transition: transform 0.3s ease; }
+        body, html { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background-color: #f7f5f0; transition: background-color 0.3s ease; }
+        #art-canvas { cursor: pointer; }
+        .ui-panel { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(12px); border: 1px solid rgba(0,0,0,0.05); transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
         .hidden-ui { transform: translateX(-105%); }
     </style>
 </head>
@@ -17,24 +20,73 @@
 
     <canvas id="art-canvas"></canvas>
 
-    <div id="ui-container" class="fixed top-6 left-6 ui-panel p-5 rounded-2xl shadow-xl z-10 w-72">
-        <button id="toggle-btn" class="absolute -right-10 top-0 bg-white p-2 rounded-lg shadow-md text-slate-500 hover:text-black">
+    <div id="ui-container" class="fixed top-6 left-6 ui-panel p-5 rounded-2xl shadow-xl z-10 w-72 max-h-[90vh] overflow-y-auto">
+        <button id="toggle-btn" class="absolute -right-10 top-0 bg-white p-2 rounded-lg shadow-md text-slate-500 hover:text-black transition-colors">
             <span id="toggle-icon">◀</span>
         </button>
         <h2 class="text-[10px] font-bold text-slate-800 mb-4 tracking-widest uppercase">极致透视排版引擎</h2>
         <div class="space-y-4 text-[11px] font-medium text-slate-600">
-            <textarea id="text-input" class="w-full h-20 p-2 border border-slate-200 rounded-lg bg-white/50 text-[10px]">THERE ARE DREAMS LIKE WEEDS THAT WILL WRAP AROUND YOUR KNEES</textarea>
+            <textarea id="text-input" class="w-full h-16 p-2 border border-slate-200 rounded-lg bg-white/50 text-[10px]">THERE ARE DREAMS LIKE WEEDS THAT WILL WRAP AROUND YOUR KNEES</textarea>
+            
             <div class="space-y-2">
-                <div><label class="flex justify-between">波浪幅度 <span id="val-amp">50</span></label>
-                    <input type="range" id="wave-amp" min="-200" max="200" value="50" class="w-full"></div>
+                <div><label class="flex justify-between">波浪幅度 <span id="val-amp">45</span></label>
+                    <input type="range" id="wave-amp" min="-100" max="150" value="45" class="w-full"></div>
                 <div><label class="flex justify-between">远近透视 <span id="val-size">200</span></label>
                     <input type="range" id="size-diff" min="10" max="800" value="200" class="w-full"></div>
                 <div><label class="flex justify-between">相对字间距 <span id="val-char-gap">0.5</span></label>
                     <input type="range" id="char-gap" min="-50" max="200" value="50" class="w-full"></div>
-                <div><label class="flex justify-between">行距比例 <span id="val-line">0.5</span></label>
-                    <input type="range" id="line-spacing" min="-100" max="300" value="50" class="w-full"></div>
+                <div><label class="flex justify-between">行距比例 <span id="val-line">0.6</span></label>
+                    <input type="range" id="line-spacing" min="-100" max="300" value="60" class="w-full"></div>
+                
+                <!-- 飞鸟群体属性控制组 -->
+                <div class="border-t border-slate-100 pt-2 mt-1 space-y-2">
+                    <div>
+                        <label class="flex justify-between font-bold text-slate-700">飞行规律性 <span id="val-flock-order">65</span></label>
+                        <input type="range" id="flock-order" min="0" max="100" value="65" class="w-full">
+                    </div>
+                    <div>
+                        <label class="flex justify-between font-bold text-slate-700">飞鸟速度 <span id="val-flock-speed">100</span></label>
+                        <input type="range" id="flock-speed" min="20" max="250" value="100" class="w-full">
+                    </div>
+                </div>
             </div>
-            <button id="apply-btn" class="w-full py-2 bg-slate-900 text-white rounded-lg hover:bg-black transition-colors">重新渲染</button>
+
+            <!-- 色彩自定义 -->
+            <div class="border-t border-slate-100 pt-3 space-y-2">
+                <label class="block text-[10px] font-bold text-slate-500 uppercase">画作色彩配置</label>
+                <div class="flex items-center justify-between">
+                    <span class="text-slate-600">手写墨水颜色</span>
+                    <input type="color" id="ink-color" value="#1034a6" class="w-8 h-8 rounded cursor-pointer border-0 p-0 bg-transparent">
+                </div>
+                <div class="flex items-center justify-between">
+                    <span class="text-slate-600">背景底纸颜色</span>
+                    <input type="color" id="bg-color" value="#f7f5f0" class="w-8 h-8 rounded cursor-pointer border-0 p-0 bg-transparent">
+                </div>
+            </div>
+
+            <!-- 飞鸟图片上传控制组 -->
+            <div class="border-t border-slate-100 pt-3">
+                <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1.5">自定义飞鸟动画帧 (PNG/JPG)</label>
+                <div class="grid grid-cols-2 gap-2 text-[10px]">
+                    <label class="flex flex-col items-center justify-center p-2 border border-dashed border-slate-300 rounded-lg bg-slate-50 hover:bg-slate-100 cursor-pointer transition-colors text-center">
+                        <span id="lbl-frame1" class="text-slate-400">上传 帧 1</span>
+                        <input type="file" id="file-frame1" accept="image/*" class="hidden">
+                    </label>
+                    <label class="flex flex-col items-center justify-center p-2 border border-dashed border-slate-300 rounded-lg bg-slate-50 hover:bg-slate-100 cursor-pointer transition-colors text-center">
+                        <span id="lbl-frame2" class="text-slate-400">上传 帧 2</span>
+                        <input type="file" id="file-frame2" accept="image/*" class="hidden">
+                    </label>
+                </div>
+                <div id="clear-frames-container" class="hidden mt-2">
+                    <button id="clear-frames" class="text-[9px] text-red-500 hover:underline">恢复默认纸质矢量飞鸟</button>
+                </div>
+            </div>
+
+            <!-- 操作按钮组 -->
+            <div class="flex gap-2 border-t border-slate-100 pt-3">
+                <button id="reset-btn" class="flex-1 py-2 bg-slate-100 text-slate-600 rounded-lg hover:bg-slate-200 transition-colors font-sans font-bold text-center" title="仅清空天空中翱翔的飞鸟">清除飞鸟</button>
+                <button id="apply-btn" class="flex-2 w-2/3 py-2 bg-slate-900 text-white rounded-lg hover:bg-black transition-colors font-sans font-bold">重新渲染</button>
+            </div>
         </div>
     </div>
 
@@ -45,15 +97,237 @@
         const toggleBtn = document.getElementById('toggle-btn');
         const toggleIcon = document.getElementById('toggle-icon');
         const textInput = document.getElementById('text-input');
+        const inkColorInput = document.getElementById('ink-color');
+        const bgColorInput = document.getElementById('bg-color');
         const applyBtn = document.getElementById('apply-btn');
+        const resetBtn = document.getElementById('reset-btn');
+
+        let userBirdFrame1 = null;
+        let userBirdFrame2 = null;
 
         let time = 0;
         let poemText = textInput.value;
 
+        // 核心动力学与交互集合
+        let cachedLines = [];         // 缓存分行排版布局数据，免去每帧测量字宽，保证60FPS
+        let hitboxes = [];           
+        let activeParticles = [];     // 存储扑腾跃起、空中翱翔的粒子
+        let activeRipples = [];       // 海面涟漪集合
+        let hiddenCoords = new Set(); // 状态去重锁，避免字符重复跃起
+
+        // 群鸟引导的风场/迁徙轨迹控制中心
+        let flockAttractors = [];
+
+        // 丝滑折叠控制
         toggleBtn.onclick = () => {
-            uiContainer.classList.toggle('hidden-ui');
-            toggleIcon.innerText = uiContainer.classList.contains('hidden-ui') ? '▶' : '◀';
+            const isHidden = uiContainer.classList.toggle('hidden-ui');
+            toggleIcon.innerText = isHidden ? '▶' : '◀';
         };
+
+        // 处理背景颜色直接应用
+        bgColorInput.oninput = (e) => {
+            document.body.style.backgroundColor = e.target.value;
+        };
+
+        // 处理自定义飞鸟图载入
+        function handleImageUpload(e, frameNumber) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (event) => {
+                const img = new Image();
+                img.onload = () => {
+                    if (frameNumber === 1) {
+                        userBirdFrame1 = img;
+                        document.getElementById('lbl-frame1').innerText = "✓ 帧 1";
+                        document.getElementById('lbl-frame1').className = "text-emerald-600 font-bold";
+                    } else {
+                        userBirdFrame2 = img;
+                        document.getElementById('lbl-frame2').innerText = "✓ 帧 2";
+                        document.getElementById('lbl-frame2').className = "text-emerald-600 font-bold";
+                    }
+                    document.getElementById('clear-frames-container').classList.remove('hidden');
+                };
+                img.src = event.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        document.getElementById('file-frame1').onchange = (e) => handleImageUpload(e, 1);
+        document.getElementById('file-frame2').onchange = (e) => handleImageUpload(e, 2);
+        
+        function clearCustomFrames() {
+            userBirdFrame1 = null; userBirdFrame2 = null;
+            document.getElementById('lbl-frame1').innerText = "上传 帧 1";
+            document.getElementById('lbl-frame1').className = "text-slate-400";
+            document.getElementById('lbl-frame2').innerText = "上传 帧 2";
+            document.getElementById('lbl-frame2').className = "text-slate-400";
+            document.getElementById('clear-frames-container').classList.add('hidden');
+            document.getElementById('file-frame1').value = "";
+            document.getElementById('file-frame2').value = "";
+        }
+        
+        document.getElementById('clear-frames').onclick = clearCustomFrames;
+
+        // 【性能关键】预先计算整个海洋的所有字符布局并缓存起来
+        function rebuildLayout() {
+            const w = window.innerWidth;
+            const h = window.innerHeight;
+            
+            const sizeDiff = parseInt(document.getElementById('size-diff').value);
+            const charGapFactor = parseInt(document.getElementById('char-gap').value) / 100;
+            const lineSpacingRatio = parseInt(document.getElementById('line-spacing').value) / 100;
+
+            const chars = (poemText + " " + poemText + " " + poemText + " " + poemText + " " + poemText).replace(/\s+/g, '').split('');
+            const maxWidth = w;
+
+            let tempLines = [];
+            let currentLine = [];
+            let currentWidth = 0;
+
+            // 用 Reenie Beanie 精准测量英文字宽
+            ctx.font = `300 20px 'Reenie Beanie', cursive`;
+            chars.forEach(char => {
+                const charW = ctx.measureText(char).width;
+                if (currentWidth + charW > maxWidth) {
+                    tempLines.push(currentLine);
+                    currentLine = [char];
+                    currentWidth = charW;
+                } else {
+                    currentLine.push(char);
+                    currentWidth += charW;
+                }
+            });
+            tempLines.push(currentLine);
+
+            cachedLines = [];
+            let currentY = h / 2;
+
+            tempLines.forEach((line, lineIndex) => {
+                const progress = (currentY - (h / 2)) / (h / 2);
+                const fontSize = 12 + (progress * sizeDiff);
+                
+                ctx.font = `300 ${fontSize}px 'Reenie Beanie', cursive`;
+                
+                const charWidths = line.map(char => ctx.measureText(char).width);
+                const totalWidth = charWidths.reduce((acc, cur) => acc + cur, 0);
+                const gap = line.length > 1 ? (maxWidth - totalWidth) / (line.length - 1) : 0;
+                const dynamicGap = Math.max(gap, fontSize * charGapFactor);
+
+                let charPositionList = [];
+                let currentX = 0;
+
+                line.forEach((char, charIndex) => {
+                    charPositionList.push({
+                        char: char,
+                        baseX: currentX,
+                        width: charWidths[charIndex],
+                        charIndex: charIndex
+                    });
+                    currentX += charWidths[charIndex] + dynamicGap;
+                });
+
+                cachedLines.push({
+                    lineIndex: lineIndex,
+                    baseY: currentY,
+                    fontSize: fontSize,
+                    progress: progress,
+                    chars: charPositionList
+                });
+
+                currentY += fontSize * (1 + lineSpacingRatio);
+            });
+        }
+
+        // 交互逻辑：点击触发跃起与连锁扑腾
+        function handleInteraction(clientX, clientY) {
+            const rect = canvas.getBoundingClientRect();
+            const mouseX = clientX - rect.left;
+            const mouseY = clientY - rect.top;
+
+            // 初始化群鸟迁移风向
+            if (flockAttractors.length === 0) {
+                const w = window.innerWidth;
+                const h = window.innerHeight;
+                flockAttractors = [
+                    { x: -100, y: h * 0.15, tx: w + 200, ty: h * 0.15, speed: 2 },
+                    { x: -200, y: h * 0.22, tx: w + 200, ty: h * 0.22, speed: 1.6 }
+                ];
+            }
+
+            for (let i = hitboxes.length - 1; i >= 0; i--) {
+                const hb = hitboxes[i];
+                if (mouseX >= hb.x - hb.w * 0.3 && mouseX <= hb.x + hb.w * 1.3 &&
+                    mouseY >= hb.y - hb.h * 0.3 && mouseY <= hb.y + hb.h * 1.3) {
+                    
+                    const coordKey = `${hb.lineIndex}_${hb.charIndex}`;
+                    if (!hiddenCoords.has(coordKey)) {
+                        triggerFlop(hb, true); 
+                        triggerNearbyFlops(hb.lineIndex, hb.charIndex); 
+                        break;
+                    }
+                }
+            }
+        }
+
+        function triggerFlop(hb, isPrimary = false) {
+            const coordKey = `${hb.lineIndex}_${hb.charIndex}`;
+            hiddenCoords.add(coordKey);
+
+            activeParticles.push({
+                char: hb.char,
+                coordKey: coordKey,
+                x: hb.x + hb.w / 2,
+                startY: hb.y + hb.h / 2,
+                y: hb.y + hb.h / 2,
+                vx: (Math.random() - 0.5) * (isPrimary ? 2 : 1),
+                vy: isPrimary ? (-8 - Math.random() * 3) : (-4 - Math.random() * 3), 
+                gravity: 0.28,
+                angle: 0,
+                fontSize: hb.fontSize,
+                state: 'flop', 
+                isPrimary: isPrimary,
+                life: 0
+            });
+        }
+
+        function triggerNearbyFlops(targetLineIdx, targetCharIdx) {
+            hitboxes.forEach(hb => {
+                const lineDist = Math.abs(hb.lineIndex - targetLineIdx);
+                const charDist = Math.abs(hb.charIndex - targetCharIdx);
+
+                if (lineDist <= 3 && charDist <= 6) {
+                    const coordKey = `${hb.lineIndex}_${hb.charIndex}`;
+                    if (!hiddenCoords.has(coordKey) && Math.random() < 0.2) {
+                        triggerFlop(hb, false);
+                    }
+                }
+            });
+        }
+
+        canvas.addEventListener('mousedown', (e) => handleInteraction(e.clientX, e.clientY));
+        canvas.addEventListener('touchstart', (e) => {
+            if (e.touches.length > 0) handleInteraction(e.touches[0].clientX, e.touches[0].clientY);
+        }, { passive: true });
+
+        function drawDefaultBird(ctx, size, isWingUp) {
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            if (isWingUp) {
+                ctx.moveTo(-size * 0.1, 0);
+                ctx.quadraticCurveTo(-size * 0.4, -size * 0.5, -size * 0.8, -size * 0.15);
+                ctx.moveTo(size * 0.1, 0);
+                ctx.quadraticCurveTo(size * 0.5, -size * 0.5, size * 0.8, -size * 0.15);
+            } else {
+                ctx.moveTo(-size * 0.1, 0);
+                ctx.quadraticCurveTo(-size * 0.35, size * 0.25, -size * 0.75, size * 0.05);
+                ctx.moveTo(size * 0.1, 0);
+                ctx.quadraticCurveTo(size * 0.35, size * 0.25, size * 0.75, size * 0.05);
+            }
+            ctx.moveTo(0, -size * 0.08);
+            ctx.lineTo(0, size * 0.15);
+            ctx.stroke();
+        }
 
         function render() {
             const dpr = window.devicePixelRatio || 1;
@@ -62,67 +336,292 @@
                 canvas.width = w * dpr; canvas.height = h * dpr;
                 canvas.style.width = w + 'px'; canvas.style.height = h + 'px';
                 ctx.scale(dpr, dpr);
+                rebuildLayout(); 
             }
 
             ctx.clearRect(0, 0, w, h);
-            ctx.fillStyle = "#1034a6";
+            const inkColor = inkColorInput.value;
+            ctx.fillStyle = inkColor;
+            ctx.strokeStyle = inkColor;
             
-            const chars = (poemText + " " + poemText + " " + poemText + " " + poemText + " " + poemText).replace(/\s+/g, '').split('');
-            const maxWidth = w; 
             const waveAmp = parseInt(document.getElementById('wave-amp').value);
             const sizeDiff = parseInt(document.getElementById('size-diff').value);
             const charGapFactor = parseInt(document.getElementById('char-gap').value) / 100;
             const lineSpacingRatio = parseInt(document.getElementById('line-spacing').value) / 100;
+            const flockOrder = parseInt(document.getElementById('flock-order').value) / 100; 
+            const flockSpeedScale = parseInt(document.getElementById('flock-speed').value) / 100; 
             
             document.getElementById('val-amp').innerText = waveAmp;
             document.getElementById('val-size').innerText = sizeDiff;
             document.getElementById('val-char-gap').innerText = charGapFactor.toFixed(1);
             document.getElementById('val-line').innerText = lineSpacingRatio.toFixed(1);
+            document.getElementById('val-flock-order').innerText = Math.round(flockOrder * 100);
+            document.getElementById('val-flock-speed').innerText = Math.round(flockSpeedScale * 100);
 
-            let lines = [];
-            let currentLine = [];
-            let currentWidth = 0;
-            
-            chars.forEach(char => {
-                ctx.font = `300 20px 'Shadows Into Light', cursive`;
-                const charW = ctx.measureText(char).width;
-                if (currentWidth + charW > maxWidth) {
-                    lines.push(currentLine);
-                    currentLine = [char];
-                    currentWidth = charW;
-                } else {
-                    currentLine.push(char);
-                    currentWidth += charW;
-                }
-            });
-            lines.push(currentLine);
+            hitboxes = [];
 
-            let y = h / 2; // 起始于屏幕垂直中线
-            lines.forEach((line, lineIndex) => {
-                const progress = (y - (h/2)) / (h / 2);
-                const fontSize = 12 + (progress * sizeDiff);
-                ctx.font = `300 ${fontSize}px 'Shadows Into Light', cursive`;
-                
-                const totalWidth = line.reduce((acc, char) => acc + ctx.measureText(char).width, 0);
-                const gap = line.length > 1 ? (maxWidth - totalWidth) / (line.length - 1) : 0;
-                const dynamicGap = Math.max(gap, fontSize * charGapFactor);
-                
-                let x = 0; // 顶住画布边缘
-                line.forEach((char, charIndex) => {
-                    const wave = Math.sin(time + (lineIndex * 0.5 + charIndex) * 0.1) * waveAmp;
-                    ctx.fillText(char, x, y + wave);
-                    x += ctx.measureText(char).width + dynamicGap;
+            // 气流航道由左往右无限循环
+            if (flockAttractors.length > 0) {
+                flockAttractors.forEach((att, idx) => {
+                    const currentWindSpeed = (2.2 + idx * 0.6) * flockSpeedScale;
+                    att.x += currentWindSpeed;
+                    att.y = h * (0.12 + idx * 0.08) + Math.sin(time * 0.2 + idx) * (h * 0.04);
+                    
+                    if (att.x > w + 200) {
+                        att.x = -200;
+                        att.y = h * (0.05 + Math.random() * 0.25);
+                    }
                 });
+            }
+
+            // 更新海面涟漪
+            for (let i = activeRipples.length - 1; i >= 0; i--) {
+                const rip = activeRipples[i];
+                rip.radius += rip.speed;
+                rip.life -= rip.decay;
+                if (rip.life <= 0) activeRipples.splice(i, 1);
+            }
+
+            // 绘制由纤细手写体构成的海洋文字段落
+            cachedLines.forEach(line => {
+                ctx.font = `300 ${line.fontSize}px 'Reenie Beanie', cursive`;
                 
-                y += fontSize * (1 + lineSpacingRatio);
+                line.chars.forEach(c => {
+                    let wave = Math.sin(time + (line.lineIndex * 0.5 + c.charIndex) * 0.1) * waveAmp * line.progress;
+                    const charY_base = line.baseY;
+
+                    activeRipples.forEach(rip => {
+                        const dx = c.baseX - rip.x;
+                        const dy = charY_base - rip.y;
+                        const dist = Math.sqrt(dx * dx + dy * dy);
+                        if (dist < rip.radius && dist > rip.radius - 120) {
+                            const force = (1.0 - (dist / rip.radius)) * rip.life;
+                            wave += Math.sin(dist * 0.15 - time * 8) * rip.strength * force;
+                        }
+                    });
+
+                    const finalY = charY_base + wave;
+                    const coordKey = `${line.lineIndex}_${c.charIndex}`;
+                    
+                    if (!hiddenCoords.has(coordKey)) {
+                        ctx.fillText(c.char, c.baseX, finalY);
+                        
+                        hitboxes.push({
+                            char: c.char,
+                            lineIndex: line.lineIndex,
+                            charIndex: c.charIndex,
+                            x: c.baseX,
+                            y: finalY - line.fontSize,
+                            w: c.width,
+                            h: line.fontSize,
+                            fontSize: line.fontSize
+                        });
+                    }
+                });
             });
 
-            time += 0.01;
+            // 更新与渲染粒子、飞鸟生态
+            for (let i = activeParticles.length - 1; i >= 0; i--) {
+                const p = activeParticles[i];
+                p.life++;
+
+                ctx.save();
+                ctx.fillStyle = inkColor;
+                ctx.strokeStyle = inkColor;
+
+                // A. 鱼跃扑腾状态
+                if (p.state === 'flop') {
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.vy += p.gravity;
+                    p.angle = p.vx * 0.05;
+
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate(p.angle);
+                    ctx.font = `300 ${p.fontSize}px 'Reenie Beanie', cursive`;
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText(p.char, 0, 0);
+
+                    if (p.vy > 0 && p.y >= p.startY) {
+                        activeRipples.push({
+                            x: p.x,
+                            y: p.startY,
+                            radius: 5,
+                            maxRadius: p.fontSize * 8,
+                            strength: p.fontSize * 0.5,
+                            speed: 2.5 + Math.random() * 2,
+                            life: 1.0,
+                            decay: 0.02
+                        });
+
+                        const transformProbability = p.isPrimary ? 0.85 : 0.25;
+                        if (Math.random() < transformProbability) {
+                            p.state = 'fly';
+                            p.life = 0;
+                            p.flockId = Math.floor(Math.random() * flockAttractors.length);
+                            
+                            p.vx = 2.0 + Math.random() * 2.0; 
+                            p.vy = -2 - Math.random() * 2;
+                            
+                            p.birdSize = 15 + Math.random() * 6; 
+                            p.flapPhase = Math.random() * Math.PI * 2;
+                            p.flapSpeed = 0.12 + Math.random() * 0.08;
+                            p.opacity = 1.0;
+
+                            p.glideTimer = Math.random() * Math.PI * 2;
+                            p.baseMaxSpeed = 2.0 + Math.random() * 1.5; 
+                            
+                            p.boidWeights = {
+                                cohesion: 0.0003 + Math.random() * 0.0004,  
+                                alignment: 0.035 + Math.random() * 0.03,    
+                                separation: 0.045 + Math.random() * 0.04    
+                            };
+                            
+                            p.personalSpace = p.birdSize * 1.4; 
+                        } else {
+                            hiddenCoords.delete(p.coordKey);
+                            activeParticles.splice(i, 1);
+                        }
+                    }
+                }
+                // B. 飞鸟滑翔迁徙状态
+                else if (p.state === 'fly') {
+                    p.flapPhase += p.flapSpeed * (0.6 + flockSpeedScale * 0.4); 
+                    p.glideTimer += 0.022;
+
+                    let alignX = 0, alignY = 0;
+                    let cohereX = 0, cohereY = 0;
+                    let separateX = 0, separateY = 0;
+                    let neighbors = 0;
+
+                    activeParticles.forEach(other => {
+                        if (other !== p && other.state === 'fly' && other.flockId === p.flockId) { 
+                            const dx = other.x - p.x;
+                            const dy = other.y - p.y;
+                            const dist = Math.sqrt(dx * dx + dy * dy);
+
+                            if (dist < 180) { 
+                                alignX += other.vx;
+                                alignY += other.vy;
+                                cohereX += other.x;
+                                cohereY += other.y;
+
+                                if (dist < p.personalSpace) { 
+                                    const forceFactor = (p.personalSpace - dist) / p.personalSpace; 
+                                    separateX -= (dx / (dist + 0.1)) * forceFactor;
+                                    separateY -= (dy / (dist + 0.1)) * forceFactor;
+                                }
+                                neighbors++;
+                            }
+                        }
+                    });
+
+                    // 1. 邻近对齐与凝聚力
+                    if (neighbors > 0) {
+                        alignX /= neighbors; alignY /= neighbors;
+                        cohereX /= neighbors; cohereY /= neighbors;
+
+                        p.vx += (alignX - p.vx) * p.boidWeights.alignment;
+                        p.vy += (alignY - p.vy) * p.boidWeights.alignment;
+
+                        p.vx += (cohereX - p.x) * p.boidWeights.cohesion;
+                        p.vy += (cohereY - p.y) * p.boidWeights.cohesion;
+                    }
+
+                    // 2. 软弹簧排斥力
+                    p.vx += separateX * p.boidWeights.separation;
+                    p.vy += separateY * p.boidWeights.separation;
+
+                    // 3. 气流航道缓慢引导
+                    if (flockAttractors.length > 0) {
+                        const att = flockAttractors[p.flockId];
+                        p.vx += (att.x - p.x) * 0.0007;
+                        p.vy += (att.y - p.y) * 0.0007;
+                    }
+
+                    // 4. 全局风场横向引导
+                    const globalMigrationForceX = 0.15 * flockOrder; 
+                    const globalMigrationForceY = (Math.sin(time * 0.1 + p.x * 0.001) * 0.02) * flockOrder;
+                    p.vx += globalMigrationForceX;
+                    p.vy += globalMigrationForceY;
+
+                    // 5. 扑击-滑翔（Flap & Glide）周期
+                    const speedPulse = Math.sin(p.glideTimer) * 0.5 + 0.5; 
+                    const dynamicMaxSpeed = p.baseMaxSpeed * (0.45 + speedPulse * 1.1) * flockSpeedScale;
+
+                    const speed = Math.sqrt(p.vx * p.vx + p.vy * p.vy);
+                    if (speed > dynamicMaxSpeed) {
+                        p.vx = (p.vx / speed) * dynamicMaxSpeed;
+                        p.vy = (p.vy / speed) * dynamicMaxSpeed;
+                    }
+
+                    p.x += p.vx;
+                    p.y += p.vy;
+
+                    // 左右屏幕循环
+                    const margin = 40;
+                    if (p.x < -margin) p.x = w + margin;
+                    if (p.x > w + margin) p.x = -margin;
+                    
+                    if (p.y < 20) p.vy += 0.15;
+                    if (p.y > h / 2 - 20) p.vy -= 0.18;
+
+                    p.angle = Math.atan2(p.vy, p.vx);
+
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate(p.angle);
+
+                    const isWingUp = Math.sin(p.flapPhase + speed * 0.04) > 0;
+
+                    if (userBirdFrame1 && userBirdFrame2) {
+                        const img = isWingUp ? userBirdFrame1 : userBirdFrame2;
+                        const aspect = img.width / img.height;
+                        const drawH = p.birdSize;
+                        const drawW = drawH * aspect;
+                        if (p.vx < 0) ctx.scale(1, -1); 
+                        ctx.drawImage(img, -drawW / 2, -drawH / 2, drawW, drawH);
+                    } else {
+                        drawDefaultBird(ctx, p.birdSize, isWingUp);
+                    }
+                }
+
+                ctx.restore();
+            }
+
+            time += 0.015;
             requestAnimationFrame(render);
         }
 
-        applyBtn.onclick = () => { poemText = textInput.value.toUpperCase(); };
-        render();
+        // 【优化更新】精简复位功能：只清空天空中的翱翔粒子及正在跃起的字母，并进行海面自愈
+        resetBtn.onclick = () => {
+            // 清空飞行的粒子、涟漪与跳跃状态
+            activeParticles = [];
+            activeRipples = [];
+            hiddenCoords.clear(); // 恢复被隐藏的英文字符
+        };
+
+        applyBtn.onclick = () => { 
+            poemText = textInput.value.toUpperCase(); 
+            rebuildLayout(); 
+        };
+
+        document.getElementById('size-diff').oninput = rebuildLayout;
+        document.getElementById('char-gap').oninput = rebuildLayout;
+        document.getElementById('line-spacing').oninput = rebuildLayout;
+
+        window.onresize = () => { 
+            canvas.width = window.innerWidth; 
+            canvas.height = window.innerHeight; 
+            rebuildLayout(); 
+        };
+
+        window.onload = () => {
+            setTimeout(() => {
+                rebuildLayout();
+                render();
+            }, 500);
+        };
     </script>
 </body>
 </html>
